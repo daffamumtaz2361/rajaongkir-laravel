@@ -7,8 +7,8 @@ use Ngopibareng\RajaongkirLaravel\Endpoint\BaseEndpoint;
 class InternationalDestinationEndpoint extends BaseEndpoint
 {
     protected $cacheName = 'internationalDestination';
-    protected $endpoint = 'internationalDestination';
-    protected $apiVersion = 'v2';
+    protected $endpoint = 'destination/international-destination';
+    protected $apiVersion = '';
     // protected $cacheForever = true;
 
     /**
@@ -16,37 +16,27 @@ class InternationalDestinationEndpoint extends BaseEndpoint
      *
      * @return self
      */
-    public function get()
+    public function get($search = null, $limit = null, $offset = null)
     {
-        $this->makeRequest();
-        return $this;
-    }
-
-    /**
-     * Find international destination
-     *
-     * @param string|null $countryID
-     * @return self
-     */
-    public function find($countryID)
-    {
-        $this->country($countryID);
+        if(!is_null($search)){
+            $this->addPayload(['search' => $search]);
+        }
+        if(!is_null($limit)){
+            $this->addPayload(['limit' => $limit]);
+        }
+        if(!is_null($offset)){
+            $this->addPayload(['offset' => $offset]);
+        }
 
         $this->makeRequest();
         return $this;
     }
 
     /**
-     * Where country id
-     *
-     * @param string $id
-     * @return self
+     * Backward compatible finder; maps to search with optional pagination.
      */
-    public function country($id)
+    public function find($search = null, $limit = null, $offset = null)
     {
-        $this->addPayload([
-            'id' => $id,
-        ]);
-        return $this;
+        return $this->get($search, $limit, $offset);
     }
 }

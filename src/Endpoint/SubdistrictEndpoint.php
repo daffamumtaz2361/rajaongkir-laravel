@@ -7,23 +7,23 @@ use Ngopibareng\RajaongkirLaravel\Endpoint\BaseEndpoint;
 class SubdistrictEndpoint extends BaseEndpoint
 {
     protected $cacheName = 'subdistrict';
-    protected $endpoint = 'subdistrict';
+    protected $endpoint = 'destination/district';
     // protected $cacheForever = true;
 
     /**
-     * Get all district
+     * Get all districts by city (new API path segment).
      *
+     * @param string $city
      * @return self
      */
     public function get($city)
     {
-        $this->city($city);
-        $this->makeRequest();
+        $this->makeRequest('GET', $this->districtEndpoint($city));
         return $this;
     }
 
     /**
-     * Find district
+     * Find district within city; optional id stays as query for BC.
      *
      * @param string $city
      * @param string|null $id
@@ -31,13 +31,11 @@ class SubdistrictEndpoint extends BaseEndpoint
      */
     public function find($city, $id = null)
     {
-        $this->city($city);
-
-        if(!is_null($city)){
+        if(!is_null($id)){
             $this->whereID($id);
         }
 
-        $this->makeRequest();
+        $this->makeRequest('GET', $this->districtEndpoint($city));
         return $this;
     }
 
@@ -56,28 +54,13 @@ class SubdistrictEndpoint extends BaseEndpoint
     }
 
     /**
-     * Where city id
-     *
-     * @param string $id
-     * @return self
-     */
-    public function whereCityID($id)
-    {
-        $this->whereID($id);
-        return $this;
-    }
-
-    /**
-     * Where city id
+     * Build district endpoint with city segment.
      *
      * @param string $city
-     * @return self
+     * @return string
      */
-    public function city($city)
+    protected function districtEndpoint($city)
     {
-        $this->addPayload([
-            'city' => $city
-        ]);
-        return $this;
+        return $this->endpoint . '/' . $city;
     }
 }

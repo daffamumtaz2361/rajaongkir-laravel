@@ -18,7 +18,8 @@ php artisan vendor:publish
 Setting .env code :
 ```
 RAJAONGKIR_API_KEY=YOUR_API_KEY
-RAJAONGKIR_ACCOUNT_TYPE=starter/basic/pro
+RAJAONGKIR_BASE_URL=https://rajaongkir.komerce.id/api/v1/
+RAJAONGKIR_TIMEOUT=10
 
 # Cache every request
 RAJAONGKIR_CACHE_ENABLED=true
@@ -78,11 +79,12 @@ $response = $province->response()->toArray();
 
 ### City
 #### Get All Cities
-Get all cities :
+Get all cities by province:
 ```php
 use RajaongkirLaravel as RajaOngkir;
 
-$cities = RajaOngkir::city()->get();
+$provinceId = 34;
+$cities = RajaOngkir::city()->get($provinceId);
 $response = $cities->response()->toArray();
 ```
 
@@ -91,9 +93,9 @@ Get city by parameters
 ```php
 use RajaongkirLaravel as RajaOngkir;
 
+$provinceId = 34;
 $cities = RajaOngkir::city();
-$cities = $cities->whereCityID(11)->get(); //by city_id
-$cities = $cities->province(11)->get(); //by province_id
+$cities = $cities->find($provinceId, 11); //by city_id within province
 ```
 
 ### District
@@ -104,7 +106,7 @@ use RajaongkirLaravel as RajaOngkir;
 
 $city_id = 11;
 $districts = RajaOngkir::district()->get($city_id); // by city_id
-$districts = $districts->whereID()->get(); //by district_id
+$districts = $districts->find($city_id, 999); //by district_id
 
 $response = $districts->response()->toArray();
 ```
@@ -161,12 +163,11 @@ Get shipping cost by parameters :
 use RajaongkirLaravel as RajaOngkir;
 
 $parameters = [
-    'origin'        => 155,     // origin city_id 
-    'originType'	=> 'city',
-    'destination'   => 444,      // destination city_id
-    'destinationType'=> 'city',
-    'weight'        => 1300,    // weight
-    'courier'       => 'jne'    // courier code
+    'origin'        => 59863,     // origin district_id
+    'destination'   => 82807,     // destination district_id
+    'weight'        => 500,       // weight (gram)
+    'courier'       => 'jne',     // courier code (colon-separated for multi)
+    'price'         => 'lowest'
 ];
 $costs = RajaOngkir::cost()->get($parameters);
 $response = $costs->response()->toArray();
@@ -206,6 +207,46 @@ php artisan rajaongkir:cache-clear
 
 # Remove selected raja ongkir cache 
 php artisan rajaongkir:cache-clear province
+```
+
+#### Programmatic Cache Control
+You can control caching for specific requests using the `getCache()` method on any endpoint:
+
+```php
+use RajaongkirLaravel as RajaOngkir;
+
+// Disable cache for a specific request
+$province = RajaOngkir::province();
+$province->getCache()->noCache();
+$results = $province->get();
+
+// Set custom TTL (in seconds) for a specific request
+$city = RajaOngkir::city();
+$city->getCache()->setTTL(3600); // 1 hour
+$results = $city->get($provinceId);
+
+// Cache forever for this request
+$district = RajaOngkir::district();
+$district->getCache()->cacheForever(true);
+$results = $district->get($city_id);
+```
+
+#### Manual Cache Management
+You can access the cache instance directly through the HTTP client or any endpoint to perform manual operations:
+
+```php
+use RajaongkirLaravel as RajaOngkir;
+
+// Via Facade
+$cache = RajaOngkir::httpClient()->getCache();
+
+// Via Endpoint
+$cache = RajaOngkir::province()->getCache();
+
+$cache->clear();        // Clear current cache entry
+$cache->isCached();     // Check if result is already cached
+$cache->get();          // Get raw cached value
+$cache->setPrefix('my-custom-prefix'); // Change cache prefix
 ```
 
 ### Widget

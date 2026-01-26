@@ -14,11 +14,15 @@ class GuzzleClient extends BaseClient
      * @param string|null $apiKey
      * @return void
      */
-    public function __construct($baseUrl = null, $apiKey = null)
+    public function __construct($baseUrl = null, $apiKey = null, $timeout = null)
     {
         $this->setCacheRequest();
-        $this->setClient($baseUrl);
+        $this->setClient($baseUrl, $timeout);
         $this->setApiKey($apiKey);
+        $this->setHeaders([
+            'key' => $apiKey,
+            'Content-Type' => 'application/x-www-form-urlencoded'
+        ]);
     }
 
     /**
@@ -26,55 +30,52 @@ class GuzzleClient extends BaseClient
      * @param string|null $apiKey
      * @return self
      */
-    public static function make($baseUrl = null, $apiKey = null)
+    public static function make($baseUrl = null, $apiKey = null, $timeout = null)
     {
         $class = get_called_class();
-        return (new $class($baseUrl, $apiKey));
+        return (new $class($baseUrl, $apiKey, $timeout));
     }
 
-    public function setClient($baseUrl): self
+    public function setClient($baseUrl, $timeout = null): self
     {
         $this->setBaseUrl($baseUrl);
 
-        $this->client = new Client(
-            [
-                'base_uri' => $this->baseUrl
-            ]
-        );
+        $options = [
+            'base_uri' => $this->baseUrl,
+        ];
+
+        if(!is_null($timeout)){
+            $options['timeout'] = $timeout;
+        }
+
+        $this->client = new Client($options);
         return $this;
     }
 
     public function makeRequest($endpoint, array $payloads = [], $method = 'GET'): array
     {
-        $payloads = array_merge([
-            'key' => $this->apiKey
-        ], $payloads);
+        $options = [
+            'headers' => $this->headers
+        ];
 
         switch (strtoupper($method)) {
             case 'GET':
-                $payloads = [
-                    'query' => $payloads
-                ];
+                $options['query'] = $payloads;
                 break;
             case 'POST':
-                $payloads = [
-                    'form_params' => $payloads
-                ];
+                $options['form_params'] = $payloads;
                 break;
 
             default:
-                $payloads = [
-                    'json' => $payloads
-                ];
+                $options['json'] = $payloads;
                 break;
         }
 
         $this->body = [];
         try {
-            $this->response = $this->client->request($method, $endpoint, $payloads);
+            $this->response = $this->client->request($method, $endpoint, $options);
 
             $this->setResponse(json_decode($this->response->getBody(), true), true);
-            ;
         } catch (ClientException $e) {
             $this->responseError($e->getMessage(), 400, json_decode($e->getResponse()->getBody(), true));
         } catch (Throwable $e) {

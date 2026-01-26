@@ -15,7 +15,7 @@ class CostEndpoint extends BaseEndpoint
     use PayloadHasLocation;
 
     protected $cacheName = 'cost';
-    protected $endpoint = 'cost';
+    protected $endpoint = 'calculate/district/domestic-cost';
     protected $disableCache = true;
 
     public function responseClass()

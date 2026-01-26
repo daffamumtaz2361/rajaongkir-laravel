@@ -8,30 +8,23 @@ use Ngopibareng\RajaongkirLaravel\RajaongkirResponse;
 
 class InternationalCostResponse extends RajaongkirResponse
 {
-    public function __construct($response)
+    /**
+     * Get cost rows for international shipments.
+     *
+     * @return array|null
+     */
+    public function costs()
     {
-        parent::__construct($response);
+        return $this->get();
     }
 
     /**
-     * Get origin
+     * Get first cost entry.
      *
-     * @param string|null $key
-     * @return array
+     * @return array|null
      */
-    public function origin($key = null)
+    public function firstCost()
     {
-        return $this->getResponse('origin_details', $key);
-    }
-
-    /**
-     * Get destination
-     *
-     * @param string|null $key
-     * @return array
-     */
-    public function destination($key = null)
-    {
-        return $this->getResponse('destination_details', $key);
+        return Arr::first($this->get());
     }
 }

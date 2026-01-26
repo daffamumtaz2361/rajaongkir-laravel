@@ -11,7 +11,7 @@ class WaybillEndpoint extends BaseEndpoint
     use PayloadHasCourier;
 
     protected $cacheName = 'waybill';
-    protected $endpoint = 'waybill';
+    protected $endpoint = 'track/waybill';
     protected $disableCache = true;
 
     public function responseClass()
@@ -29,7 +29,7 @@ class WaybillEndpoint extends BaseEndpoint
     public function find($waybill, $courier)
     {
         $this->addPayload([
-            'waybill' => $waybill,
+            'awb' => $waybill,
             'courier' => $courier
         ]);
         $this->makeRequest('POST');

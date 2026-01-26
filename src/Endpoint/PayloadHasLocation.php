@@ -55,7 +55,7 @@ trait PayloadHasLocation {
      */
     public function setDistrictOrigin($origin)
     {
-        $this->setOrigin($origin, 'subdistrict');
+        $this->setOrigin($origin, 'district');
         return $this;
     }
 
@@ -111,7 +111,7 @@ trait PayloadHasLocation {
      */
     public function setDistrictDestination($destination)
     {
-        $this->setDestination($destination, 'subdistrict');
+        $this->setDestination($destination, 'district');
         return $this;
     }
 }

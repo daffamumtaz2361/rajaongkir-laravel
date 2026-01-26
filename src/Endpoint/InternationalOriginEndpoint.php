@@ -7,8 +7,8 @@ use Ngopibareng\RajaongkirLaravel\Endpoint\BaseEndpoint;
 class InternationalOriginEndpoint extends BaseEndpoint
 {
     protected $cacheName = 'internationalOrigin';
-    protected $endpoint = 'internationalOrigin';
-    protected $apiVersion = 'v2';
+    protected $endpoint = 'destination/domestic-destination';
+    protected $apiVersion = '';
     // protected $cacheForever = true;
 
     /**
@@ -16,25 +16,16 @@ class InternationalOriginEndpoint extends BaseEndpoint
      *
      * @return self
      */
-    public function get()
+    public function get($search = null, $limit = null, $offset = null)
     {
-        $this->makeRequest();
-        return $this;
-    }
-
-    /**
-     * Find international origin
-     *
-     * @param string $city
-     * @param string|null $province
-     * @return self
-     */
-    public function find($city, $province = null)
-    {
-        $this->city($city);
-
-        if(!is_null($province)){
-            $this->province($province);
+        if(!is_null($search)){
+            $this->addPayload(['search' => $search]);
+        }
+        if(!is_null($limit)){
+            $this->addPayload(['limit' => $limit]);
+        }
+        if(!is_null($offset)){
+            $this->addPayload(['offset' => $offset]);
         }
 
         $this->makeRequest();
@@ -42,30 +33,10 @@ class InternationalOriginEndpoint extends BaseEndpoint
     }
 
     /**
-     * Where city id
-     *
-     * @param string $id
-     * @return self
+     * Backward compatible finder; maps to search with optional pagination.
      */
-    public function city($id)
+    public function find($search = null, $limit = null, $offset = null)
     {
-        $this->addPayload([
-            'id' => $id,
-        ]);
-        return $this;
-    }
-
-    /**
-     * Where province id
-     *
-     * @param string $province
-     * @return self
-     */
-    public function province($province)
-    {
-        $this->addPayload([
-            'province' => $province
-        ]);
-        return $this;
+        return $this->get($search, $limit, $offset);
     }
 }

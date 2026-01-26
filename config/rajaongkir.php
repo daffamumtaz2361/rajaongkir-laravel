@@ -9,10 +9,14 @@ return [
     'api_key' => env('RAJAONGKIR_API_KEY'),
 
     /**
-     * Supprted Account Types :
-     * starter, basic, pro
+     * Base URL for the new RajaOngkir API (komerce deployment).
      */
-    'account_type' => env('RAJAONGKIR_ACCOUNT_TYPE', 'starter'),
+    'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1/'),
+
+    /**
+     * Optional request timeout (seconds).
+     */
+    'timeout' => env('RAJAONGKIR_TIMEOUT', 10),
 
     /**
      * Cache every request

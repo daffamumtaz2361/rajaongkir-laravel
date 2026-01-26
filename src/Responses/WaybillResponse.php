@@ -8,19 +8,14 @@ use Ngopibareng\RajaongkirLaravel\RajaongkirResponse;
 
 class WaybillResponse extends RajaongkirResponse
 {
-    public function __construct($response)
-    {
-        parent::__construct($response);
-    }
-
     /**
-     * Get response
+     * Get data payload (meta/data schema).
      *
-     * @return array
+     * @return array|null
      */
     public function get()
     {
-        return Arr::get($this->response, 'result');
+        return Arr::get($this->response, 'data');
     }
 
     /**
@@ -37,9 +32,6 @@ class WaybillResponse extends RajaongkirResponse
 
     /**
      * Get summary
-     *
-     * @param string|null $key
-     * @return array
      */
     public function summary($key = null)
     {
@@ -48,9 +40,6 @@ class WaybillResponse extends RajaongkirResponse
 
     /**
      * Get details
-     *
-     * @param string|null $key
-     * @return array
      */
     public function details($key = null)
     {
@@ -59,9 +48,6 @@ class WaybillResponse extends RajaongkirResponse
 
     /**
      * Get manifests
-     *
-     * @param string|null $key
-     * @return array
      */
     public function manifests($key = null)
     {
@@ -70,9 +56,6 @@ class WaybillResponse extends RajaongkirResponse
 
     /**
      * Get delivery status
-     *
-     * @param string|null $key
-     * @return array
      */
     public function deliveryStatus($key = null)
     {

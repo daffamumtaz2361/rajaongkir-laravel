@@ -27,7 +27,7 @@ class RajaongkirResponse
      */
     public function setResponse($response)
     {
-        $this->response = Arr::get($response, 'rajaongkir');
+        $this->response = $response;
         return $this;
     }
 
@@ -52,20 +52,9 @@ class RajaongkirResponse
      * @param string|null $key
      * @return string
      */
-    public function getQuery($key = null)
+    public function getMeta($key = null)
     {
-        return $this->getResponse('query', $key);
-    }
-
-    /**
-     * Get status
-     *
-     * @param string|null $key
-     * @return string
-     */
-    public function getStatus($key = null)
-    {
-        return $this->getResponse('status', $key);
+        return $this->getResponse('meta', $key);
     }
 
     /**
@@ -75,7 +64,7 @@ class RajaongkirResponse
      */
     public function getStatusCode()
     {
-        return $this->getStatus('code');
+        return $this->getMeta('code');
     }
 
     /**
@@ -101,7 +90,7 @@ class RajaongkirResponse
      */
     public function getStatusDescription()
     {
-        return $this->getStatus('description');
+        return $this->getMeta('message');
     }
 
     /**
@@ -142,7 +131,7 @@ class RajaongkirResponse
      */
     public function get()
     {
-        return Arr::get($this->response, 'results');
+        return Arr::get($this->response, 'data');
     }
 
     /**

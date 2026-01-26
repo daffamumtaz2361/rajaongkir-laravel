@@ -28,6 +28,12 @@ abstract class BaseClient implements HttpClientContract
     /** @var string */
     protected $apiKey;
 
+    /** @var array */
+    protected $headers = [];
+
+    /** @var int|float|null */
+    protected $timeout;
+
     /** @var \Ngopibareng\RajaongkirLaravel\CacheRequest */
     protected $cacheRequest;
 
@@ -78,6 +84,29 @@ abstract class BaseClient implements HttpClientContract
     public function setApiKey($apiKey): self
     {
         $this->apiKey = $apiKey;
+        if(!is_null($apiKey)){
+            $this->headers = array_merge($this->headers, ['key' => $apiKey]);
+        }
+        return $this;
+    }
+
+    /**
+     * @param array $headers
+     * @return self
+     */
+    public function setHeaders(array $headers)
+    {
+        $this->headers = $headers;
+        return $this;
+    }
+
+    /**
+     * @param int|float|null $timeout
+     * @return self
+     */
+    public function setTimeout($timeout)
+    {
+        $this->timeout = $timeout;
         return $this;
     }
 
@@ -220,11 +249,10 @@ abstract class BaseClient implements HttpClientContract
     protected function responseError($description = 'Error', $code = 400, array $others = [])
     {
         $data = array_merge([], [
-            'rajaongkir' => [
-                'status' => [
-                    'code' => $code,
-                    'description' => $description
-                ],
+            'meta' => [
+                'message' => $description,
+                'code' => $code,
+                'status' => 'error'
             ]
         ], $others);
         $this->setResponse($data, false);
@@ -239,15 +267,12 @@ abstract class BaseClient implements HttpClientContract
     protected function defaultResponse()
     {
         return [
-            'rajaongkir' => [
-                "query" => [
-                ],
-                'status' => [
-                    'code' => 400,
-                    'description' => 'Error'
-                ],
-                'result' => []
-            ]
+            'meta' => [
+                'message' => 'Error',
+                'code' => 400,
+                'status' => 'error'
+            ],
+            'data' => null
         ];
     }
 }

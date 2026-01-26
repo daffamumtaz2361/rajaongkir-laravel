@@ -8,42 +8,23 @@ use Ngopibareng\RajaongkirLaravel\RajaongkirResponse;
 
 class CostResponse extends RajaongkirResponse
 {
-    public function __construct($response)
+    /**
+     * Get cost rows (new API returns array of couriers/services).
+     *
+     * @return array|null
+     */
+    public function costs()
     {
-        parent::__construct($response);
+        return $this->get();
     }
 
     /**
-     * Get response result
+     * Get first cost entry.
      *
-     * @param string $group
-     * @param string|null $key
-     * @return array
+     * @return array|null
      */
-    private function getResponseResult($group, $key = null)
+    public function firstCost()
     {
-        return $this->getResponse($group, $key, $this->getResult());
-    }
-
-    /**
-     * Get origin detail
-     *
-     * @param string|null $key
-     * @return array
-     */
-    public function originDetail($key = null)
-    {
-        return $this->getResponse('origin_details', $key);
-    }
-
-    /**
-     * Get destination detail
-     *
-     * @param string|null $key
-     * @return array
-     */
-    public function destinationDetail($key = null)
-    {
-        return $this->getResponse('destination_details', $key);
+        return Arr::first($this->get());
     }
 }

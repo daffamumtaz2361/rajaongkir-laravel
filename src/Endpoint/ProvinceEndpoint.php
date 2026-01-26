@@ -7,7 +7,7 @@ use Ngopibareng\RajaongkirLaravel\Endpoint\BaseEndpoint;
 class ProvinceEndpoint extends BaseEndpoint
 {
     protected $cacheName = 'province';
-    protected $endpoint = 'province';
+    protected $endpoint = 'destination/province';
     // protected $disableCache = fals;
     // protected $cacheForever = true;
 

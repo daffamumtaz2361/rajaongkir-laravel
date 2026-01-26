@@ -145,7 +145,7 @@ class BaseEndpoint
      * @param string|null $method
      * @return \Ngopibareng\RajaongkirLaravel\HttpClients\BaseClient
      */
-    public function makeRequest($method = 'GET')
+    public function makeRequest($method = 'GET', $endpointOverride = null)
     {
         $endpoints = [];
         if(!empty($this->apiVersion)){
@@ -153,7 +153,7 @@ class BaseEndpoint
         }
         $endpoints[] = $this->endpoint;
 
-        $endpoint = implode('/', $endpoints);
+        $endpoint = $endpointOverride ?? implode('/', $endpoints);
         $appendSlash = !Str::endsWith($endpoint, '/');
         $endpoint .= ($appendSlash ? '/' : '');
         return $this->httpClient->request($endpoint, $this->payloads, $method);

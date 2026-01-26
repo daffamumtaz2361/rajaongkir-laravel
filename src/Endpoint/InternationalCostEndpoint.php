@@ -16,8 +16,8 @@ class InternationalCostEndpoint extends BaseEndpoint
     use PayloadHasLocation;
 
     protected $cacheName = 'internationalCost';
-    protected $endpoint = 'internationalCost';
-    protected $apiVersion = 'v2';
+    protected $endpoint = 'calculate/international-cost';
+    protected $apiVersion = '';
     protected $disableCache = true;
 
     public function responseClass()

@@ -19,8 +19,8 @@ class RajaongkirLaravel
     /** @var \Ngopibareng\RajaongkirLaravel\HttpClients\BaseClient */
     protected $httpClient;
 
-    /** @var string */
-    protected $accountType;
+    /** @var string|null */
+    protected $accountType = null;
 
     /** @var string */
     protected $apiKey;
@@ -30,7 +30,6 @@ class RajaongkirLaravel
      */
     public function __construct()
     {
-        $this->setAccountType(config('rajaongkir.account_type'));
         $this->setApiKey(config('rajaongkir.api_key'));
 
         $this->initHttpClient();
@@ -52,8 +51,8 @@ class RajaongkirLaravel
      */
     public function setAccountType($accountType)
     {
+        // Account type is deprecated in the new API; kept for backward compatibility.
         $this->accountType = $accountType;
-        $this->initHttpClient();
         return $this;
     }
 
@@ -78,8 +77,11 @@ class RajaongkirLaravel
      */
     public function setConfig(array $config)
     {
-        $this->setAccountType(Arr::get($config, 'account_type', $this->getDefaultAccount('key')));
-        $this->setApiKey(Arr::get($config, 'api_key'));
+        $this->setApiKey(Arr::get($config, 'api_key', $this->apiKey));
+        if(Arr::get($config, 'base_url')){
+            config(['rajaongkir.base_url' => Arr::get($config, 'base_url')]);
+            $this->initHttpClient();
+        }
         return $this;
     }
 
@@ -88,7 +90,7 @@ class RajaongkirLaravel
      */
     private function initHttpClient()
     {
-        $httpClient = HTTPClient::make($this->getBaseUrl(), $this->apiKey);
+        $httpClient = HTTPClient::make($this->getBaseUrl(), $this->apiKey, config('rajaongkir.timeout'));
 
         $httpClient->getCache()->cache(config('rajaongkir.cache.enabled'));
         $this->setHTTPClient($httpClient);
@@ -140,54 +142,6 @@ class RajaongkirLaravel
      *
      * @return array
      */
-    public function listAccountTypes()
-    {
-        return [
-            'starter' => [
-                'key' => 'starter',
-                'description' => 'starter',
-                'base_url' => 'https://api.rajaongkir.com/starter/',
-                'default' => true,
-            ],
-            'basic' => [
-                'key' => 'basic',
-                'description' => 'basic',
-                'base_url' => 'https://api.rajaongkir.com/basic/',
-            ],
-            'pro' => [
-                'key' => 'pro',
-                'description' => 'pro',
-                'base_url' => 'https://pro.rajaongkir.com/api/',
-            ]
-        ];
-    }
-
-    /**
-     * Get default account type
-     *
-     * @param string|null $key
-     * @return string|array|null
-     */
-    public function getDefaultAccount($key = null)
-    {
-        $result = Arr::first($this->listAccountTypes(), function ($value, $key) {
-            return Arr::get($value , 'default', false) === true;
-        });
-        return Arr::get($result, $key);
-    }
-
-    /**
-     * Get config by account type
-     *
-     * @param string|null $key
-     * @return string|array|null
-     */
-    public function getConfig($key = null)
-    {
-        $config = Arr::get($this->listAccountTypes(), $this->accountType(), []);
-        return Arr::get($config, $key);
-    }
-
     /**
      * Get base url by account type
      *
@@ -195,17 +149,12 @@ class RajaongkirLaravel
      */
     public function getBaseUrl()
     {
-        return $this->getConfig('base_url');
+        return config('rajaongkir.base_url');
     }
 
     /**
      * @return string
      */
-    public function accountType()
-    {
-        return $this->accountType;
-    }
-
     /**
      * Build widget raja ongkir (iframe)
      *
